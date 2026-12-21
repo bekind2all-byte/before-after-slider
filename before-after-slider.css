@@ -1,0 +1,204 @@
+/*!
+ * before-after-slider v1.0.0
+ * Dependency-free, accessible before/after image comparison slider.
+ * MIT License — Copyright (c) 2026 Shakir Manzoor (https://shakirmanzoor.com)
+ *
+ * Theme via CSS custom properties on .ba-slider, e.g.:
+ *   .ba-slider { --ba-accent: #b8860b; --ba-handle-size: 48px; }
+ */
+
+.ba-slider {
+  --ba-position: 50%;
+  --ba-accent: #ffffff;
+  --ba-line-width: 2px;
+  --ba-handle-size: 44px;
+  --ba-handle-bg: #ffffff;
+  --ba-handle-color: #1a1a1a;
+  --ba-handle-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  --ba-label-bg: rgba(0, 0, 0, 0.55);
+  --ba-label-color: #ffffff;
+  --ba-label-font: 600 0.75rem/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ba-focus-ring: #4d90fe;
+
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none; /* let pointer events drive the drag on touch screens */
+  cursor: ew-resize;
+  background: #222;
+}
+
+.ba-slider--vertical {
+  cursor: ns-resize;
+}
+
+/* Layers ------------------------------------------------------------- */
+
+.ba-slider__before,
+.ba-slider__after {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.ba-slider__before {
+  z-index: 1;
+}
+
+.ba-slider__after {
+  z-index: 2;
+  /* "after" is revealed on the right of the handle (horizontal) */
+  clip-path: inset(0 0 0 var(--ba-position));
+}
+
+.ba-slider--vertical .ba-slider__after {
+  /* "after" is revealed below the handle (vertical) */
+  clip-path: inset(var(--ba-position) 0 0 0);
+}
+
+.ba-slider__before > img,
+.ba-slider__after > img,
+.ba-slider__before > picture,
+.ba-slider__after > picture,
+img.ba-slider__before,
+img.ba-slider__after {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Labels ------------------------------------------------------------- */
+
+.ba-slider__label {
+  position: absolute;
+  z-index: 3;
+  padding: 0.35em 0.7em;
+  border-radius: 999px;
+  background: var(--ba-label-bg);
+  color: var(--ba-label-color);
+  font: var(--ba-label-font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.ba-slider--horizontal .ba-slider__label--before {
+  top: 0.75rem;
+  left: 0.75rem;
+}
+
+.ba-slider--horizontal .ba-slider__label--after {
+  top: 0.75rem;
+  right: 0.75rem;
+}
+
+.ba-slider--vertical .ba-slider__label--before {
+  top: 0.75rem;
+  left: 0.75rem;
+}
+
+.ba-slider--vertical .ba-slider__label--after {
+  bottom: 0.75rem;
+  left: 0.75rem;
+}
+
+/* Handle (the focusable ARIA slider control) -------------------------- */
+
+.ba-slider__handle {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  left: var(--ba-position);
+  width: var(--ba-line-width);
+  margin-left: calc(var(--ba-line-width) / -2);
+  background: var(--ba-accent);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+
+.ba-slider--vertical .ba-slider__handle {
+  top: var(--ba-position);
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: var(--ba-line-width);
+  margin-left: 0;
+  margin-top: calc(var(--ba-line-width) / -2);
+}
+
+.ba-slider__grip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ba-handle-size);
+  height: var(--ba-handle-size);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--ba-handle-bg);
+  color: var(--ba-handle-color);
+  box-shadow: var(--ba-handle-shadow);
+}
+
+/* Chevron arrows inside the grip, drawn with borders. */
+.ba-slider__grip::before,
+.ba-slider__grip::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+}
+
+.ba-slider--horizontal .ba-slider__grip::before {
+  left: 9px;
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+.ba-slider--horizontal .ba-slider__grip::after {
+  right: 9px;
+  transform: translateY(-50%) rotate(135deg);
+}
+
+.ba-slider--vertical .ba-slider__grip::before {
+  left: 50%;
+  top: 9px;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.ba-slider--vertical .ba-slider__grip::after {
+  left: 50%;
+  top: auto;
+  bottom: 9px;
+  transform: translateX(-50%) rotate(-135deg);
+}
+
+/* Visible focus for keyboard users. */
+.ba-slider__handle:focus-visible {
+  outline: none;
+}
+
+.ba-slider__handle:focus-visible .ba-slider__grip {
+  outline: 3px solid var(--ba-focus-ring);
+  outline-offset: 3px;
+}
+
+/* Respect users who prefer reduced motion (no animation is used by
+   default; this guards any transition a theme might add). */
+@media (prefers-reduced-motion: reduce) {
+  .ba-slider,
+  .ba-slider__handle,
+  .ba-slider__grip {
+    transition: none !important;
+  }
+}

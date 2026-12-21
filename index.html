@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>before-after-slider — demo</title>
+<meta name="description" content="Dependency-free, accessible before/after image comparison slider in vanilla JavaScript and CSS.">
+<link rel="stylesheet" href="before-after-slider.css">
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0 auto;
+    max-width: 880px;
+    padding: 2rem 1.25rem 3rem;
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  h1 { line-height: 1.2; margin-bottom: 0.25rem; }
+  h2 { margin-top: 2.5rem; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+  .lede { margin-top: 0; opacity: 0.85; }
+  .hint { font-size: 0.9rem; opacity: 0.8; }
+  figure { margin: 0; }
+  figcaption { font-size: 0.9rem; opacity: 0.8; margin-top: 0.5rem; }
+  .demo-vertical { max-width: 420px; aspect-ratio: 3 / 4; }
+  .controls { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-top: 0.75rem; }
+  .controls button {
+    font: inherit; padding: 0.3rem 0.9rem; border-radius: 999px;
+    border: 1px solid currentColor; background: transparent; cursor: pointer;
+  }
+  footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid rgba(128,128,128,0.4); font-size: 0.9rem; }
+
+  /* CSS-generated placeholder panels — no external images in this demo.
+     "Before" is flat and desaturated; "after" is rich and patterned,
+     so the comparison reads clearly at any handle position. */
+  .panel {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 1rem;
+    box-sizing: border-box;
+  }
+  .panel strong { display: block; font-size: clamp(1.4rem, 5vw, 2.6rem); letter-spacing: 0.02em; }
+  .panel span { display: block; font-size: 0.95rem; opacity: 0.85; }
+  .panel--before {
+    color: #e8e8e8;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0 14px, transparent 14px 28px),
+      linear-gradient(160deg, #6b6f76, #3c3f45);
+  }
+  .panel--after {
+    color: #fff7e6;
+    background:
+      radial-gradient(circle at 78% 18%, rgba(255, 214, 120, 0.9), transparent 42%),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,0.08) 0 10px, transparent 10px 22px),
+      linear-gradient(160deg, #b8860b, #7a3b12 55%, #2e1a08);
+  }
+  .panel--before-alt {
+    color: #eef2f5;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0 8px, transparent 8px 18px),
+      linear-gradient(180deg, #5d6a72, #333c42);
+  }
+  .panel--after-alt {
+    color: #eafff3;
+    background:
+      radial-gradient(circle at 22% 82%, rgba(120, 255, 190, 0.55), transparent 45%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.07) 0 10px, transparent 10px 22px),
+      linear-gradient(180deg, #0f5132, #082f1e);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>before-after-slider</h1>
+  <p class="lede">A dependency-free, accessible before/after image comparison
+  slider in vanilla JavaScript and CSS. Drag with mouse or touch, or focus the
+  handle and use the arrow keys, <code>Home</code> and <code>End</code>.</p>
+  <p class="hint">All panels on this page are CSS gradients and patterns — the
+  demo loads no external images. Swap the panels for <code>&lt;img&gt;</code>
+  elements in real use.</p>
+</header>
+
+<h2>Horizontal (auto-init via data attributes)</h2>
+<figure>
+  <div id="demo-horizontal" data-ba-slider data-position="50"
+       data-before-label="Before" data-after-label="After"
+       data-aria-label="Horizontal before and after comparison">
+    <div data-ba-before>
+      <div class="panel panel--before">
+        <div><strong>Before</strong><span>flat, desaturated placeholder</span></div>
+      </div>
+    </div>
+    <div data-ba-after>
+      <div class="panel panel--after">
+        <div><strong>After</strong><span>rich, graded placeholder</span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Position: <output id="demo-horizontal-value">50%</output> of the
+  “before” panel visible.</figcaption>
+</figure>
+<div class="controls" aria-label="Set horizontal slider position programmatically">
+  <span>Programmatic API:</span>
+  <button type="button" data-set-position="25">25%</button>
+  <button type="button" data-set-position="50">50%</button>
+  <button type="button" data-set-position="75">75%</button>
+</div>
+
+<h2>Vertical</h2>
+<figure>
+  <div class="demo-vertical" data-ba-slider data-orientation="vertical"
+       data-position="40" data-before-label="Before" data-after-label="After"
+       data-aria-label="Vertical before and after comparison">
+    <div data-ba-before>
+      <div class="panel panel--before-alt">
+        <div><strong>Before</strong><span>top</span></div>
+      </div>
+    </div>
+    <div data-ba-after>
+      <div class="panel panel--after-alt">
+        <div><strong>After</strong><span>bottom</span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption><code>data-orientation="vertical"</code> — position is measured
+  from the top; arrow keys move the handle in the direction pressed.</figcaption>
+</figure>
+
+<h2>Custom labels + initial position</h2>
+<figure>
+  <div data-ba-slider data-position="65"
+       data-before-label="Phone photo" data-after-label="Final campaign"
+       data-aria-label="Phone photo compared with final campaign image">
+    <div data-ba-before>
+      <div class="panel panel--before">
+        <div><strong>Phone photo</strong><span>as sent by the client</span></div>
+      </div>
+    </div>
+    <div data-ba-after>
+      <div class="panel panel--after">
+        <div><strong>Final campaign</strong><span>retouched and graded</span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Custom <code>data-before-label</code> /
+  <code>data-after-label</code> text and <code>data-position="65"</code> as the
+  starting point — the classic product-photography comparison.</figcaption>
+</figure>
+
+<footer>
+  <p>Created by <a href="https://shakirmanzoor.com">Shakir Manzoor</a> —
+  AI product photography &amp; video, Karachi. MIT licensed; see
+  <code>README.md</code> for usage.</p>
+</footer>
+
+<script src="before-after-slider.js"></script>
+<script>
+  // Auto-init already runs for [data-ba-slider]; calling initAll() again is
+  // safe and returns the existing instances.
+  BeforeAfterSlider.initAll();
+
+  var horizontal = document.getElementById('demo-horizontal');
+  var output = document.getElementById('demo-horizontal-value');
+  var slider = BeforeAfterSlider.getInstance(horizontal);
+
+  horizontal.addEventListener('ba-slider:change', function (event) {
+    output.textContent = Math.round(event.detail.position) + '%';
+  });
+
+  document.querySelectorAll('[data-set-position]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      slider.setPosition(Number(button.getAttribute('data-set-position')));
+    });
+  });
+</script>
+</body>
+</html>

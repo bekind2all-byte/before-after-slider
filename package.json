@@ -1,0 +1,39 @@
+{
+  "name": "before-after-slider",
+  "version": "1.0.0",
+  "description": "Dependency-free, accessible before/after image comparison slider in vanilla JavaScript and CSS. Keyboard, mouse and touch support, horizontal and vertical orientations, labels, auto-init via data attributes plus a programmatic API.",
+  "main": "before-after-slider.js",
+  "style": "before-after-slider.css",
+  "files": [
+    "before-after-slider.js",
+    "before-after-slider.css",
+    "index.html",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "check": "node --check before-after-slider.js && node --check test/helpers.test.js",
+    "test": "node --test test/helpers.test.js"
+  },
+  "keywords": [
+    "before-after",
+    "image-comparison",
+    "comparison-slider",
+    "slider",
+    "accessible",
+    "aria",
+    "vanilla-js",
+    "no-dependencies",
+    "product-photography"
+  ],
+  "author": {
+    "name": "Shakir Manzoor",
+    "url": "https://shakirmanzoor.com"
+  },
+  "homepage": "https://shakirmanzoor.com",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
