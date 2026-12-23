@@ -11,6 +11,10 @@ entirely from the keyboard.
 **Demo:** open [`index.html`](index.html) in a browser. The demo uses
 CSS-generated placeholder panels, so it works offline with no external images.
 
+![Before/after slider demo](docs/demo-before-after.png)
+
+*Demo: drag the handle to compare the dull original (left) with the retouched final (right). Open `index.html` to try it live.*
+
 ## Features
 
 - **Accessible** — the handle is a real ARIA `slider` control
