@@ -84,6 +84,7 @@ programmatic API. Programmatic options win over data attributes.
 | `ariaLabel` | `data-aria-label` | string | `"Before and after comparison slider"` | Accessible name of the slider control. Make it specific, e.g. `"Phone photo compared with final campaign image"`. |
 | `step` | `data-step` | number | `1` | Arrow-key step, in percent. |
 | `largeStep` | `data-large-step` | number | `10` | `PageUp`/`PageDown` step, in percent. |
+| `wheel` | `data-wheel` | boolean | `false` | Opt-in mouse-wheel control: scrolling over the slider moves the handle by `step`. Off by default so page scroll is never hijacked; even when on, scrolling at either end (0%/100%) passes through to the page. |
 | `onChange` | — | function | `null` | Programmatic only: `function (position, instance)`, called when the position changes. |
 
 ## Programmatic API
@@ -165,7 +166,8 @@ npm test        # DOM-less unit tests for the pure helpers (node --test)
 ```
 
 The pure helpers (`clamp`, `normalizePosition`, `percentFromPoint`,
-`nextPositionForKey`, `formatValueText`) are exported for testability:
+`nextPositionForKey`, `nextPositionForWheel`, `formatValueText`) are
+exported for testability:
 `require('before-after-slider')` in Node returns the `BeforeAfterSlider`
 function with the helpers attached, and loading the file in a browser exposes
 `window.BeforeAfterSlider` without breaking anything.
