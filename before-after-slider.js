@@ -87,6 +87,25 @@
     }
   }
 
+  /**
+   * Compute the next position for a mouse-wheel event, or null when the
+   * wheel delta carries no usable movement. Scrolling down/right moves
+   * the handle forward by one step, up/left moves it back. `deltaMode`
+   * follows the WheelEvent spec (0 = pixels, 1 = lines, 2 = pages);
+   * line/page deltas are scaled up so one notch still moves a step.
+   */
+  function nextPositionForWheel(deltaY, deltaX, current, options) {
+    var opts = options || {};
+    var step = Number.isFinite(Number(opts.step)) && Number(opts.step) > 0
+      ? Number(opts.step) : 1;
+    var scale = opts.deltaMode === 1 ? 16 : (opts.deltaMode === 2 ? 100 : 1);
+    var delta = (Number(deltaY) || 0) * scale;
+    if (!delta) delta = (Number(deltaX) || 0) * scale;
+    if (!Number.isFinite(delta) || delta === 0) return null;
+    var pos = normalizePosition(current);
+    return clamp(pos + (delta > 0 ? step : -step), 0, 100);
+  }
+
   /** Human-readable value text for assistive technology. */
   function formatValueText(position) {
     return Math.round(normalizePosition(position)) +
@@ -106,6 +125,7 @@
     ariaLabel: 'Before and after comparison slider',
     step: 1,                 // arrow-key step, in percent
     largeStep: 10,           // PageUp/PageDown step, in percent
+    wheel: false,            // opt-in mouse-wheel control (off: page scroll wins)
     onChange: null           // function(position, instance) or null
   };
 
@@ -120,6 +140,7 @@
     if (d.ariaLabel !== undefined) opts.ariaLabel = d.ariaLabel;
     if (d.step !== undefined) opts.step = Number(d.step);
     if (d.largeStep !== undefined) opts.largeStep = Number(d.largeStep);
+    if (d.wheel !== undefined) opts.wheel = d.wheel === 'true';
     return opts;
   }
 
@@ -206,12 +227,18 @@
     this._onPointerMove = this._handlePointerMove.bind(this);
     this._onPointerUp = this._handlePointerUp.bind(this);
     this._onKeyDown = this._handleKeyDown.bind(this);
+    this._onWheel = this._handleWheel.bind(this);
 
     element.addEventListener('pointerdown', this._onPointerDown);
     element.addEventListener('pointermove', this._onPointerMove);
     element.addEventListener('pointerup', this._onPointerUp);
     element.addEventListener('pointercancel', this._onPointerUp);
     handle.addEventListener('keydown', this._onKeyDown);
+    if (opts.wheel) {
+      // Non-passive so an enabled wheel control can stop page scroll,
+      // but only while the handle can still move (see _handleWheel).
+      element.addEventListener('wheel', this._onWheel, { passive: false });
+    }
 
     element._baSlider = this;
     this.setPosition(this.position, { emit: false });
@@ -266,6 +293,17 @@
     this.setPosition(next);
   };
 
+  BeforeAfterSlider.prototype._handleWheel = function (event) {
+    var next = nextPositionForWheel(event.deltaY, event.deltaX, this.position, {
+      step: this.options.step,
+      deltaMode: event.deltaMode
+    });
+    // At either end (or with no usable delta) let the page scroll as usual.
+    if (next === null || next === this.position) return;
+    event.preventDefault();
+    this.setPosition(next);
+  };
+
   /**
    * Set the position (percent of the "before" layer visible, 0–100).
    * Pass { emit: false } to suppress the change event/callback.
@@ -307,6 +345,7 @@
     element.removeEventListener('pointerup', this._onPointerUp);
     element.removeEventListener('pointercancel', this._onPointerUp);
     this.handle.removeEventListener('keydown', this._onKeyDown);
+    element.removeEventListener('wheel', this._onWheel);
     if (this.handle.parentNode) this.handle.parentNode.removeChild(this.handle);
     this._labelEls.forEach(function (label) {
       if (label.parentNode) label.parentNode.removeChild(label);
@@ -355,6 +394,7 @@
   BeforeAfterSlider.normalizePosition = normalizePosition;
   BeforeAfterSlider.percentFromPoint = percentFromPoint;
   BeforeAfterSlider.nextPositionForKey = nextPositionForKey;
+  BeforeAfterSlider.nextPositionForWheel = nextPositionForWheel;
   BeforeAfterSlider.formatValueText = formatValueText;
   BeforeAfterSlider.version = '1.0.0';
 
