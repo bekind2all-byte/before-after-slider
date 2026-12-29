@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Opt-in mouse-wheel control (`wheel: true` / `data-wheel="true"`, off by
+  default so page scroll is never hijacked): scrolling over the slider
+  moves the handle by one `step`, and scrolling at either end passes
+  through to the page. New pure helper `nextPositionForWheel` with unit
+  tests.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added
@@ -30,3 +38,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   external images — showing horizontal, vertical and custom-label examples.
 - DOM-less unit tests for the pure helpers (`test/helpers.test.js`),
   runnable with `npm test`.
+
