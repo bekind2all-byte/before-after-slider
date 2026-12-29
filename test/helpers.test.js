@@ -15,6 +15,7 @@ const {
   normalizePosition,
   percentFromPoint,
   nextPositionForKey,
+  nextPositionForWheel,
   formatValueText
 } = BeforeAfterSlider;
 
@@ -74,6 +75,18 @@ test('nextPositionForKey handles arrows, Home/End, PageUp/PageDown', () => {
   assert.equal(nextPositionForKey('ArrowLeft', 0), 0);
   assert.equal(nextPositionForKey('Tab', 50), null);
   assert.equal(nextPositionForKey('a', 50), null);
+});
+
+test('nextPositionForWheel steps with scroll direction and clamps', () => {
+  assert.equal(nextPositionForWheel(100, 0, 50), 51);   // scroll down
+  assert.equal(nextPositionForWheel(-100, 0, 50), 49);  // scroll up
+  assert.equal(nextPositionForWheel(0, 40, 50), 51);    // horizontal wheel
+  assert.equal(nextPositionForWheel(0, 0, 50), null);   // no movement
+  assert.equal(nextPositionForWheel('x', undefined, 50), null);
+  assert.equal(nextPositionForWheel(100, 0, 100), 100); // clamped at end
+  assert.equal(nextPositionForWheel(-100, 0, 0), 0);
+  assert.equal(nextPositionForWheel(3, 0, 50, { deltaMode: 1 }), 51); // lines
+  assert.equal(nextPositionForWheel(100, 0, 50, { step: 5 }), 55);
 });
 
 test('formatValueText describes the visible before percentage', () => {
