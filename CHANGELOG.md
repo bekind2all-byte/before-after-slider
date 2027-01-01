@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   moves the handle by one `step`, and scrolling at either end passes
   through to the page. New pure helper `nextPositionForWheel` with unit
   tests.
+- `Shift` + arrow key moves the handle by `largeStep` (default 10%) in
+  the pressed direction, for faster keyboard adjustment; covered by unit
+  tests for `nextPositionForKey`.
 
 ## [1.0.0] - 2026-12-22
 
