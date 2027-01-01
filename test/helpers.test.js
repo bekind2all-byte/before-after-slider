@@ -70,6 +70,13 @@ test('nextPositionForKey handles arrows, Home/End, PageUp/PageDown', () => {
   assert.equal(nextPositionForKey('ArrowRight', 50, { step: 5 }), 55);
   assert.equal(nextPositionForKey('PageUp', 50, { largeStep: 25 }), 75);
 
+  // Shift+Arrow moves by largeStep, in the pressed direction.
+  assert.equal(nextPositionForKey('ArrowRight', 50, { shiftKey: true }), 60);
+  assert.equal(nextPositionForKey('ArrowLeft', 50, { shiftKey: true }), 40);
+  assert.equal(nextPositionForKey('ArrowDown', 50, { shiftKey: true, orientation: 'vertical' }), 60);
+  assert.equal(nextPositionForKey('ArrowRight', 50, { shiftKey: true, largeStep: 25 }), 75);
+  assert.equal(nextPositionForKey('ArrowRight', 95, { shiftKey: true }), 100);
+
   // Clamped at the ends; unhandled keys return null.
   assert.equal(nextPositionForKey('ArrowRight', 100), 100);
   assert.equal(nextPositionForKey('ArrowLeft', 0), 0);
