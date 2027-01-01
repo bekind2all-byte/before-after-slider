@@ -129,9 +129,11 @@ Focus the handle (Tab), then:
 | `ArrowRight` / `ArrowDown` | Right increases, Down decreases | Both increase (handle moves down/right) |
 | `ArrowLeft` / `ArrowUp` | Left decreases, Up increases | Both decrease (handle moves up/left) |
 | `PageUp` / `PageDown` | ± `largeStep` (default 10%) | ± `largeStep` (default 10%) |
+| `Shift` + arrow key | Same direction as the arrow, ± `largeStep` | Same direction as the arrow, ± `largeStep` |
 | `Home` / `End` | 0% / 100% | 0% / 100% |
 
-Arrow keys move the handle in the direction pressed.
+Arrow keys move the handle in the direction pressed; hold `Shift` with an
+arrow key for a larger jump (`largeStep`, default 10%).
 
 ## Styling
 
