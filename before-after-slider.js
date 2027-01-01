@@ -55,13 +55,16 @@
    * horizontal — Right/Up increase, Left/Down decrease;
    * vertical   — Down/Right increase, Up/Left decrease
    * (position is measured from the top in vertical orientation).
+   * Holding Shift with an arrow key moves by `largeStep` instead of
+   * `step`, matching the PageUp/PageDown distance.
    */
   function nextPositionForKey(key, current, options) {
     var opts = options || {};
-    var step = Number.isFinite(Number(opts.step)) && Number(opts.step) > 0
-      ? Number(opts.step) : 1;
     var largeStep = Number.isFinite(Number(opts.largeStep)) && Number(opts.largeStep) > 0
       ? Number(opts.largeStep) : 10;
+    var step = opts.shiftKey ? largeStep
+      : (Number.isFinite(Number(opts.step)) && Number(opts.step) > 0
+        ? Number(opts.step) : 1);
     var pos = normalizePosition(current);
     var vertical = opts.orientation === 'vertical';
 
@@ -286,7 +289,8 @@
     var next = nextPositionForKey(event.key, this.position, {
       orientation: this.orientation,
       step: this.options.step,
-      largeStep: this.options.largeStep
+      largeStep: this.options.largeStep,
+      shiftKey: event.shiftKey
     });
     if (next === null) return;
     event.preventDefault();
